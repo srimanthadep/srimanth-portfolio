@@ -1,6 +1,7 @@
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 
 export function ScrollProgress() {
+  const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -8,10 +9,13 @@ export function ScrollProgress() {
     restDelta: 0.001
   });
 
+  if (reducedMotion) return null;
+
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-accent origin-left z-50"
-      style={{ scaleX }}
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 right-0 h-0.5 origin-left z-50"
+      style={{ scaleX, background: "#ff9b69" }}
     />
   );
 } 

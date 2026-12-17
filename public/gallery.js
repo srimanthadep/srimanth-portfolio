@@ -13,12 +13,21 @@
   const [prev, next] = gallery.querySelectorAll('button');
   const detail = document.querySelector('.detail');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced = reduce.matches;
   const last = cards.length - 1;
   const number = value => String(value).padStart(2, '0');
   const clamp = (value, max = 1) => Math.max(0, Math.min(max, value));
   const names = cards.map(card => card.querySelector('strong').textContent);
   names[4] = 'Siara Dashboard';
-  let active = 0, pivot = active, frame, stageWidth, start, travel, width, heights, top, origins;
+  const scene = home.querySelector('.scene');
+  const captions = [stage.querySelector('.fan-heading'), stage.querySelector('.fan-controls'), summary];
+  const smooth = t => t * t * (3 - 2 * t);
+  const ramp = (value, from, to) => smooth(clamp((value - from) / (to - from)));
+  const mix = (a, b, weight) => a + (b - a) * weight;
+  let active = 0, pivot = active, frame, start, travel, width, origins;
+  const initialTime = performance.now();
+  const intro = [];
+  let entry, lead, goal, renderedEntry;
   let target = 0, previousTime, previousScroll, drag, suppressClick = false;
 
   function label(index) {
@@ -31,79 +40,118 @@
     cards.forEach((card, i) => card.setAttribute('aria-pressed', String(i === index)));
   }
 
+  // Two coupled filters form a critically damped spring. Integrating both
+  // together keeps velocity continuous even when a swipe reverses abruptly.
+  function advanceEntry(seconds) {
+    if (Math.abs(goal - entry) + Math.abs(goal - lead) < .00025) {
+      entry = lead = goal;
+      return;
+    }
+    const step = 26 * seconds;
+    const decay = Math.exp(-step);
+    entry = goal + (entry - goal + step * (lead - goal)) * decay;
+    lead = goal + (lead - goal) * decay;
+    requestDraw();
+  }
+
   function render(now) {
-    const seconds = previousTime ? Math.min(.05, (now - previousTime) / 1000) : 1 / 60;
-    previousTime = now;
     frame = null;
-    const entry = reduce.matches ? 1 : clamp(scrollY / Math.max(1, start - 1));
-    const ease = entry * entry * (3 - 2 * entry);
-    const moving = entry > 0 && entry < 1;
-    if (scrollY > 0) home.classList.add('entered');
-    home.classList.toggle('scrolling', moving);
-    home.classList.toggle('landed', !reduce.matches && entry === 1);
+    const seconds = previousTime ? Math.min(.04, (now - previousTime) / 1000) : 1 / 60;
+    previousTime = now;
+    advanceEntry(seconds);
     if (!drag) {
-      pivot += (target - pivot) * (reduce.matches ? 1 : 1 - Math.exp(-14 * seconds));
-      if (Math.abs(target - pivot) < .001) pivot = target;
+      pivot = mix(pivot, target, reduced ? 1 : 1 - Math.exp(-14 * seconds));
+      if (Math.abs(target - pivot) < .00025) pivot = target;
       else requestDraw();
     }
     if (Math.round(pivot) !== active) label(Math.round(pivot));
+
+    if (renderedEntry !== entry) {
+      renderedEntry = entry;
+      const reveal = ramp(entry, .69, .97);
+      scene.style.opacity = reduced ? 1 : 1 - ramp(entry, .04, .44);
+      const inFlight = entry < .94;
+      if (stage.inert !== inFlight) stage.inert = inFlight;
+      captions.forEach((element, i) => {
+        element.style.opacity = reveal;
+        element.style.translate = '0 ' + ((1 - reveal) * (i === 0 ? 32 : 18)) + 'px';
+      });
+    }
+
     const radius = width * 2.3;
+    const spread = ramp(entry, .44, 1);
+    const floating = 1 - ramp(entry, 0, .35);
+    if (floating) requestDraw();
     cards.forEach((card, i) => {
       const offset = i - pivot;
       const angle = offset * .176;
       const x = Math.sin(angle) * radius;
       const y = (1 - Math.cos(angle)) * radius;
-      const rank = 1000 - Math.round(Math.abs(offset) * 100);
-      card.style.zIndex = rank;
-      card.style.transform = `translate(-50%) translate3d(${x}px,${y}px,0) rotate(${angle}rad)`;
-      card.style.visibility = entry < 1 && i < corners.length ? 'hidden' : 'visible';
-      if (i >= corners.length) {
-        card.style.opacity = clamp((entry - .5) * 2);
+      card.style.zIndex = 1000 - Math.round(Math.abs(offset) * 100);
+      if (i >= corners.length) card.style.opacity = ramp(entry, .65, .94);
+      if (entry === 1 || i >= corners.length) {
+        card.style.transform = `translate(-50%) translate3d(${x}px,${y}px,0) rotate(${angle}rad)`;
         return;
       }
-      if (!moving) return;
-      const origin = origins[i];
-      const height = heights[i];
-      const corner = corners[i];
-      const cx = origin.x + (stageWidth / 2 + x - origin.x) * ease;
-      const cy = origin.y + (start - scrollY + top + height / 2 + y - origin.y) * ease;
-      const scale = 1 + (width / origin.w - 1) * ease;
-      const spin = origin.tilt * (1 - ease) + angle * ease;
-      corner.style.zIndex = rank;
-      corner.style.setProperty('--flight',
-        `translate3d(${cx - origin.x}px, ${scrollY + cy - origin.y}px, 0) rotate(${spin}rad) scale(${scale})`);
 
+      // Bring the lower pair in behind the lead card before opening the fan.
+      const origin = origins[i];
+      const gather = ramp(entry, i * .022, .91 + i * .03);
+      const curve = Math.sin(gather * Math.PI) * origin.arc;
+      const bob = Math.cos((now - initialTime) * Math.PI / 6000 + i * .65) * floating;
+      const dx = origin.x * (1 - gather) + x * spread;
+      const dy = origin.y * (1 - gather) + y * spread + curve - 3 * bob;
+      const scale = mix(origin.scale, 1, gather);
+      const spin = origin.tilt * (1 - gather) + angle * spread - bob * .01;
+      card.style.transform = `translate(-50%) translate3d(${dx}px,${dy}px,0) rotate(${spin}rad) scale(${scale})`;
     });
-    if (!moving) corners.forEach(corner => corner.removeAttribute('style'));
+    if (!frame) previousTime = null;
   }
+
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(render);
   }
+
   function measure() {
-    home.classList.remove('scrolling');
-    stageWidth = stage.clientWidth;
-    start = gallery.offsetTop;
-    travel = gallery.offsetHeight - stage.offsetHeight;
-    width = cards[0].offsetWidth;
-    heights = cards.map(card => card.offsetHeight);
-    top = cards[0].offsetTop;
+    start = scene.getBoundingClientRect().height;
+    home.style.setProperty('--hero-height', start + 'px');
+    home.classList.toggle('with-flight', !reduced);
+    const stageWidth = stage.clientWidth;
+    travel = gallery.offsetHeight - stage.offsetHeight - (reduced ? 0 : start);
+    const cardStyle = getComputedStyle(cards[0]);
+    width = parseFloat(cardStyle.width);
+    const top = parseFloat(cardStyle.top);
     origins = corners.map((corner, i) => {
-      corner.removeAttribute('style');
-      corner.firstElementChild.style.objectPosition = getComputedStyle(cards[i].querySelector('img')).objectPosition;
-      const w = corner.offsetWidth, h = corner.offsetHeight;
-      return { x: corner.offsetLeft + w/2, y: corner.offsetTop + h/2, w, h,
-        tilt: parseFloat(getComputedStyle(corner).getPropertyValue('--tilt')) * Math.PI / 180 };
+      const source = getComputedStyle(corner);
+      const w = parseFloat(source.width);
+      const height = parseFloat(getComputedStyle(cards[i]).height);
+      return {
+        x: parseFloat(source.left) + w / 2 - stageWidth / 2,
+        y: parseFloat(source.top) + parseFloat(source.height) / 2 - top - height / 2,
+        scale: w / width,
+        tilt: parseFloat(source.getPropertyValue('--tilt')) * Math.PI / 180,
+        arc: start * [.02, .045, -.055, -.035][i]
+      };
     });
+    renderedEntry = undefined;
     scroll();
+    if (entry === undefined || reduced) entry = lead = goal;
   }
+
   function scroll() {
-    if (!reduce.matches && travel > 0) {
+    goal = reduced ? 1 : clamp(scrollY / Math.max(1, start - .5));
+    // Let the entrance finish sooner if the visitor scrolls immediately.
+    if (goal > 0 && intro.length) {
+      for (const animation of intro.splice(0)) {
+        if (animation.playState !== 'finished') animation.updatePlaybackRate(4);
+      }
+    }
+    if (!reduced && travel > 0) {
       const progress = clamp((scrollY - start) / travel);
-      if (progress !== previousScroll) {
+      if (progress !== previousScroll || (goal < .94 && target !== 0)) {
         const position = progress * last;
         const base = Math.floor(position);
-        const fraction = position - base;
-        target = base + fraction * fraction * (3 - 2 * fraction);
+        target = base + smooth(position - base);
         previousScroll = progress;
       }
     }
@@ -166,7 +214,27 @@
   detail.onclick = event => { if (event.target === detail) detail.close() };
   window.addEventListener('scroll', scroll, { passive: true });
   window.addEventListener('resize', measure);
-  reduce.addEventListener('change', measure);
+  reduce.addEventListener('change', event => {
+    reduced = event.matches;
+    if (reduced) {
+      for (const animation of intro.splice(0)) animation.cancel();
+    }
+    previousScroll = undefined;
+    measure();
+    entry = lead = goal;
+  });
   label(active);
   measure();
+  if (!entry) {
+    corners.forEach((corner, i) => {
+      const css = getComputedStyle(corner);
+      const dx = css.getPropertyValue('--enter-x');
+      const dy = css.getPropertyValue('--enter-y');
+      const entrance = cards[i].querySelector('.project-frame').animate([
+        { opacity: 0, transform: `translate(${dx}, ${dy}) rotate(${origins[i].tilt}rad) scale(.94)` },
+        { opacity: 1, transform: 'none' }
+      ], { duration: 1100, delay: i * 75, easing: 'cubic-bezier(.18,.8,.22,1)', fill: 'backwards' });
+      intro.push(entrance);
+    });
+  }
 })();

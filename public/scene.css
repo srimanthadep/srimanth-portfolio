@@ -173,11 +173,6 @@ h1 .name-line { display: block; letter-spacing: -.015em; padding-right: .015em }
 .detail img { width: 100%; max-height: 68svh; object-fit: contain; display: block }
 .detail h3 { margin: 22px 24px 8px; font-size: 24px }
 .detail p { margin: 0 24px 24px; color: #c5cad2; line-height: 1.5 }
-.home.entered .corner { animation: none }
-.home.scrolling .corner-projects { overflow: visible; z-index: 3 }
-.home.scrolling .corner { animation: none; transform: var(--flight); transform-origin: center; overflow: hidden; border-radius: clamp(9px, 1.3vw, 22px) }
-.home.scrolling .corner img { animation: none; height: 100%; object-fit: contain; border-radius: 0 }
-.home.landed .corner-projects { visibility: hidden }
 @media (max-aspect-ratio: 1/1) {
   .project-grid figure { width: min(78vw, 76svh); top: 36% }
   .active-name { font-size: 9vw }
@@ -268,4 +263,25 @@ h1 .name-line { display: block; letter-spacing: -.015em; padding-right: .015em }
   .profile nav a { display: flex; align-items: center; min-height: 46px }
   .profile nav a:last-child { margin: 0 }
   .profile footer { padding-bottom: calc(2rem + env(safe-area-inset-bottom)) }
+}
+
+/* A single sticky surface carries the project images from the corners into
+   the fan. The hidden corner boxes still provide responsive start positions. */
+.with-flight .corner-projects { visibility: hidden }
+.with-flight .corner, .with-flight .corner img { animation: none }
+.with-flight .gallery {
+  margin-top: calc(-1 * var(--hero-height));
+  height: calc(var(--hero-height) + 285svh);
+  pointer-events: none;
+}
+#projects-title { position: absolute; top: 0 }
+.with-flight #projects-title { top: var(--hero-height) }
+.with-flight .fan-stage { background: transparent }
+.with-flight .fan-stage:not([inert]) { pointer-events: auto }
+.with-flight .fan-stage[inert] figure { pointer-events: none }
+.with-flight .project-grid figure { overflow: visible; box-shadow: none }
+.with-flight .project-frame {
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: 0 18px 46px #0009, 0 0 0 1px #ffffff26;
 }

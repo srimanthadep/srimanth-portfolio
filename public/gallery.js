@@ -15,6 +15,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let reduced = reduce.matches;
   const last = cards.length - 1;
+  // Preserve the original scroll distance per project.
+  gallery.style.setProperty('--fan-height', (100 + 37 * last) + 'svh');
   const number = value => String(value).padStart(2, '0');
   const clamp = (value, max = 1) => Math.max(0, Math.min(max, value));
   const names = cards.map(card => card.querySelector('strong').textContent);
@@ -32,7 +34,16 @@
 
   function label(index) {
     active = index;
+    const url = cards[index].dataset.url;
     title.textContent = names[index];
+    if (url) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = names[index];
+      title.replaceChildren(link);
+    }
     summary.textContent = descriptions[index];
     counter.textContent = number(index + 1) + ' / ' + number(cards.length);
     prev.disabled = index === 0;
@@ -167,6 +178,11 @@
     detail.querySelector('img').alt = img.alt;
     detail.querySelector('h3').textContent = names[i];
     detail.querySelector('p').textContent = cards[i].querySelector('p').textContent;
+    const link = detail.querySelector('a');
+    const url = cards[i].dataset.url;
+    link.hidden = !url;
+    if (url) link.href = url;
+    else link.removeAttribute('href');
     detail.showModal();
   }
   cards.forEach((card, i) => {

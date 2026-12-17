@@ -43,7 +43,7 @@ app.get("/api/portfolio", async (c) => {
     }, {});
 
     return c.json({
-      experiences: exp,
+      experiences: exp.filter(({ company }) => !/^Kriya(?:,|$)/i.test(company)),
       education: edu,
       projects: proj,
       skills: sk,

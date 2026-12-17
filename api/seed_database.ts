@@ -47,22 +47,6 @@ try {
           "Implemented Workflow Automation for repetitive tasks and Team Collaboration features like shared notes and real-time feeds.",
           "Created specialized portal management modules for schools (student/fee/staff tracking) and centralized payment transaction tracking for businesses."
         ]
-      },
-      {
-        company: "Kriya, Hyderabad, India",
-        logo: "",
-        position: "Event Organiser",
-        date: "May 2023 – Mar 2024",
-        location: "Hyderabad, India",
-        current: false,
-        technologies: ["Data Analysis", "Problem Solving", "Team Collaboration"],
-        achievements: ["Reduced data processing time by 30%", "Implemented 3 new workflow improvements"],
-        responsibilities: [
-          "Sorted and organized files, spreadsheets, and reports to improve workflow efficiency",
-          "Analyzed complex problems and collaborated with cross-functional teams to develop innovative solutions",
-          "Explored new technologies and approaches to streamline processes and enhance productivity",
-          "Participated in workshops and presentations related to projects to gain comprehensive knowledge"
-        ]
       }
     ],
     education: [

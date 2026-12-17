@@ -202,6 +202,14 @@ h1 .name-line { display: block; letter-spacing: -.015em; padding-right: .015em }
 .profile em, .profile small, .profile a { color: #55c787; font-style: normal }
 .profile small { display: block; margin-bottom: .5rem; font-weight: 550 }
 .profile article + article { margin-top: 2rem; border-top: 1px solid #222326; padding-top: 2rem }
+.synycs-mark {
+  display: block;
+  margin-top: 1.5rem;
+  padding: 10px;
+  object-fit: contain;
+  background: #f4f4f5;
+  border-radius: 14px;
+}
 .profile dt { font-weight: 650 }
 .profile dd { color: #b8bfbb }
 .profile dd + dt { margin-top: 1.3rem }

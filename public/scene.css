@@ -205,10 +205,7 @@ h1 .name-line { display: block; letter-spacing: -.015em; padding-right: .015em }
 .synycs-mark {
   display: block;
   margin-top: 1.5rem;
-  padding: 10px;
   object-fit: contain;
-  background: #f4f4f5;
-  border-radius: 14px;
 }
 .profile dt { font-weight: 650 }
 .profile dd { color: #b8bfbb }

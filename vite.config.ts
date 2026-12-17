@@ -26,10 +26,6 @@ export default defineConfig(({ mode }) => ({
     target: 'esnext',
     minify: 'terser',
     rollupOptions: {
-      input: {
-        main: path.resolve(__dirname, 'index.html'),
-        admin: path.resolve(__dirname, 'admin.html'),
-      },
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],

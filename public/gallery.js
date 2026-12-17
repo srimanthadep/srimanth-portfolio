@@ -5,6 +5,10 @@
   const cards = [...gallery.querySelectorAll('figure')];
   const corners = [...document.querySelectorAll('.corner')];
   const title = gallery.querySelector('.active-name');
+  const summary = document.createElement('p');
+  summary.className = 'mobile-summary';
+  stage.append(summary);
+  const descriptions = cards.map(card => card.querySelector('p').textContent);
   const counter = gallery.querySelector('.position');
   const [prev, next] = gallery.querySelectorAll('button');
   const detail = document.querySelector('.detail');
@@ -20,6 +24,7 @@
   function label(index) {
     active = index;
     title.textContent = names[index];
+    summary.textContent = descriptions[index];
     counter.textContent = number(index + 1) + ' / ' + number(cards.length);
     prev.disabled = index === 0;
     next.disabled = index === last;

@@ -1,26 +1,13 @@
 {
   "version": 2,
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index.ts"
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "admin.srimanth.me" }],
+      "status": 404
     },
-    {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/admin/(.*)",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/login",
-      "destination": "/admin.html"
-    },
-    {
-      "source": "/dashboard",
-      "destination": "/admin.html"
-    }
+    { "src": "/api/(.*)", "dest": "/api/index.ts" },
+    { "handle": "filesystem" }
   ],
   "framework": "vite"
 }

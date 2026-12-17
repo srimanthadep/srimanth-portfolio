@@ -1,6 +1,7 @@
 const logos = [...document.querySelectorAll('.service')];
 const stage = document.querySelector('.scene');
 const heading = stage.querySelector('h1');
+const phone = matchMedia('(max-width: 639px) and (orientation: portrait)');
 const desktop = matchMedia('(min-width: 1024px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 // Radii are percentages of the stage. Depth is the unrotated ellipse's sine.
@@ -43,16 +44,21 @@ function measure() {
 function draw() {
   logos.forEach((logo, index) => {
     const route = routes[index];
-    const angle = route.start - .26 * orbitTime;
+    const angle = (phone.matches ? (index + .5) * Math.PI / 3 : route.start) - .26 * orbitTime;
     const depth = Math.sin(angle);
     const tilt = route.tilt * Math.PI / 180;
     const dx = route.rx * Math.cos(angle), dy = route.ry * depth;
-    const x = width / 2 + orbitWidth * (dx * Math.cos(tilt) - dy * Math.sin(tilt)) / 100;
-    const y = height / 2 + orbitHeight * (dx * Math.sin(tilt) + dy * Math.cos(tilt)) / 100;
+    let x = width / 2 + orbitWidth * (dx * Math.cos(tilt) - dy * Math.sin(tilt)) / 100;
+    let y = height / 2 + orbitHeight * (dx * Math.sin(tilt) + dy * Math.cos(tilt)) / 100;
+    if (phone.matches) {
+      // Space the six marks around the two lines, clear of the tagline.
+      x = width / 2 + width * .445 * Math.cos(angle);
+      y = height / 2 + Math.min(width * .35, height * .205) * depth;
+    }
     const scale = .648 * (.8 + (depth + 1) * .14);
     logo.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
     solids[index].style.transform = `rotateX(${-13 + 7 * depth}deg) rotateY(${24 * Math.cos(angle)}deg) rotateZ(${5 * depth}deg)`;
-    logo.style.zIndex = depth > 0 || hovered === logo ? '30' : '10';
+    logo.style.zIndex = depth > (phone.matches ? .6 : 0) || hovered === logo ? '30' : '10';
   });
 }
 let speed = 1;

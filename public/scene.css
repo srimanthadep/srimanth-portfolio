@@ -227,3 +227,45 @@ h1 .name-line { display: block; letter-spacing: -.015em; padding-right: .015em }
 .project-grid figure { touch-action: pan-y pinch-zoom }
 .project-grid figure:active { cursor: grabbing }
 .profile section { scroll-margin-top: 1rem }
+
+.mobile-summary { display: none }
+@media (max-width: 639px) and (orientation: portrait) {
+  /* A shared, stable height keeps the flight aligned when browser bars hide. */
+  .home .scene, .corner-projects { height: 100svh }
+  .home .scene { --word: min(19.6vw, 14svh); --leading: .88 }
+  .corner { width: min(44vw, 29svh) }
+  .nw, .ne { top: -1svh }
+  .sw, .se { bottom: -1svh }
+  .echoes { mask-image: radial-gradient(ellipse 66% 31% at center, black 25%, transparent 100%) }
+  .echo { opacity: .18 }
+  .far-top, .far-bottom { opacity: .08 }
+  .tagline { top: 76%; font-size: min(5vw, 3.4svh); letter-spacing: -.04em }
+  .service { width: min(12.5vw, 8svh); pointer-events: none }
+  .fan-stage { --card: min(83vw, 46svh) }
+  .fan-heading { top: auto; bottom: calc(57% + var(--card) * .285 + 5svh) }
+  .fan-heading h2 { font-size: .875rem }
+  .active-name { font-size: min(8.6vw, 5.4svh); margin-top: 10px; line-height: 1.1 }
+  .project-grid figure { width: var(--card); top: calc(43% - var(--card) * .285); border-radius: 12px }
+  .mobile-summary {
+    display: block; position: absolute; top: calc(43% + var(--card) * .285 + 7svh);
+    inset-inline: 7%; margin: 0 auto; max-width: 23rem; text-align: center;
+    color: #c6cec9; font-size: clamp(14px, 3.95vw, 17px); line-height: 1.5; text-wrap: pretty;
+  }
+  .fan-controls { bottom: max(4.5svh, env(safe-area-inset-bottom)); gap: 24px }
+  .position { font-variant-numeric: tabular-nums }
+  .fan-controls button, .detail button { width: 48px; height: 48px }
+  .detail { max-height: 86svh; overscroll-behavior: contain }
+  .detail button { position: static; display: block; margin: 6px 6px 6px auto }
+  .detail h3 { margin: 20px 20px 8px; font-size: 21px }
+  .detail p { margin: 0 20px 22px }
+  .profile { padding-inline: 6vw; font-size: 1rem; line-height: 1.55 }
+  .profile section { gap: 1.25rem; padding-block: 2.25rem }
+  .profile h2 { font-size: 1.6rem }
+  .profile h3 { font-size: 1.15rem; text-wrap: balance }
+  .profile .intro { font-size: clamp(1.25rem, 5.5vw, 1.55rem); line-height: 1.3 }
+  .profile article + article { margin-top: 1.4rem; padding-top: 1.4rem }
+  .profile nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem }
+  .profile nav a { display: flex; align-items: center; min-height: 46px }
+  .profile nav a:last-child { margin: 0 }
+  .profile footer { padding-bottom: calc(2rem + env(safe-area-inset-bottom)) }
+}
